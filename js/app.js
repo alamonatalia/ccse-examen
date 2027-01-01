@@ -318,10 +318,6 @@ function instalacion() {
   }
 }
 
-$('#tema').onclick = () => {
-  const oscuro = document.documentElement.classList.toggle('dark');
-  localStorage.setItem('ccse-tema', oscuro ? 'oscuro' : 'claro');
-};
 $('#inicio').onclick = () => { if (Object.keys(banco).length && !dialogoConfirmacion.open) inicio(); };
 
 if ('serviceWorker' in navigator) {
