@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Examen CCSE 2027</title>
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./iconos/icono-180.png">
+<link rel="stylesheet" href="./css/estilos.css">
+<script src="./js/tema.js"></script>
+</head>
+
+<body class="min-h-dvh bg-slate-100 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+
+<div class="mx-auto max-w-lg pb-12">
+  
+  <!-- Cabecera de la app: acceso al inicio y cambio de tema. -->
+  <header id="cabecera" class="relative isolate flex items-center justify-between gap-3 overflow-hidden rounded-b-[2rem] bg-linear-to-br from-indigo-400 via-indigo-500 to-indigo-700 px-5 pb-18 pt-[calc(env(safe-area-inset-top)+1.25rem)] text-white shadow-lg shadow-indigo-950/15 dark:from-indigo-950 dark:via-indigo-900 dark:to-blue-950">
+    <span class="pointer-events-none absolute -right-12 -top-14 size-40 rounded-full bg-white/10 blur-2xl" aria-hidden="true"></span>
+    <span class="pointer-events-none absolute -bottom-16 left-1/3 size-36 rounded-full bg-fuchsia-300/15 blur-2xl" aria-hidden="true"></span>
+    <button id="inicio" class="relative flex min-w-0 flex-1 items-center justify-start gap-3 text-left" aria-label="Ir al inicio">
+      <span id="cabecera-inicio" class="min-w-0 leading-tight">
+        <span class="block text-md font-normal tracking-tight text-indigo-50">Hola Inmigrante <span class="fi fi-ar ml-1 align-middle" role="img" aria-label="Bandera de Argentina"></span><span class="fi fi-pe ml-1 align-middle" role="img" aria-label="Bandera de Peru"></span><span aria-hidden="true"> 🤭</span></span>
+        <span class="mt-4 mb-4 block text-3xl font-normal leading-tight tracking-tight">Prepárate para el <br><strong class="font-bold">Examen CCSE 2027</strong></span>
+        <span class="mt-2 block rounded-2xl bg-white/20 px-4 py-2 text-base font-normal leading-[1.4em] text-indigo-50 backdrop-blur-sm">Si quieres convertirte en españolete <span class="fi fi-es"></span> oleee!, pues debes aprobarlo 🥲.  </span>
+      </span> 
+      <span id="cabecera-examen" class="min-w-0 leading-tight" hidden>
+        <span class="block text-lg font-bold tracking-tight">Examen CCSE 2027 en curso...</span>
+      </span>
+    </button>
+    <button id="tema" class="hidden relative grid size-11 shrink-0 place-items-center rounded-full border border-white/25 bg-white/15 text-lg text-white shadow-sm backdrop-blur-md hover:bg-white/25 dark:border-white/20" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
+  </header>
+  <div id="instalar" class="px-5 -mt-10"></div> 
+  
+  <!-- Loading -->
+  <main id="app" aria-live="polite" class="px-5 pt-10 -mt-20">Cargando preguntas…</main>
+  
+  <!-- Plantillas de inicio, simulacro pendiente o nuevo, estadísticas e historial. -->
+  <template id="plantilla-inicio"> 
+    <dl class="mb-5 grid grid-cols-3 gap-3" data-estadisticas></dl>
+    <section class="tarjeta tarjeta-inicio relative z-10  mb-5"><div data-simulacro></div></section>
+    <div class="mb-3 flex items-center justify-between">
+      <h2 class="text-lg font-bold tracking-tight">Historial</h2>
+      <button id="limpiar-historial" class="boton-2 boton-borrar !w-auto !rounded-full !px-4 !py-2 text-sm" hidden>Borrar historial</button>
+    </div>
+    <div data-historial></div>
+  </template>
+
+  <template id="plantilla-nuevo-simulacro">
+    <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-fuchsia-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-fuchsia-700 dark:bg-fuchsia-950/70 dark:text-fuchsia-300">
+      <span class="h-2 w-2 rounded-full bg-fuchsia-500" aria-hidden="true"></span>Practica a tu ritmo 
+    </p>
+    <h1 class="mb-2 text-2xl font-bold leading-tight tracking-tight sm:text-4xl">25 preguntas aleatorias</h1>
+    <p class="mb-5 text-sm font-semibold leading-relaxed text-slate-600 dark:text-slate-400">Apruebas con 15 aciertos.</p>
+    <div data-modos></div>
+    <button id="empezar" class="boton mt-6 mb-2">Empezar</button>
+  </template>
+  <template id="plantilla-pendiente">
+    <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">Simulacro en curso</p>
+    <h1 class="text-2xl font-bold leading-tight tracking-tight">Tienes un examen sin terminar</h1> 
+    <p class="my-4 text-slate-600 dark:text-slate-400" data-progreso></p>
+    <button id="seguir" class="boton mb-2">Continuar</button>
+    <div class="text-center">
+    <button id="cancelar-pendiente" class="enlace-cancelar mt-3 mx-auto ">Cancelar el examen</button>
+    </div>
+  </template>
+  <template id="plantilla-modo">
+    <button class="opcion mb-4" data-modo aria-pressed="false">
+      <span class="min-w-0">
+        <span class="block text-lg font-bold" data-modo-label></span>
+        <span class="mt-1 block text-sm font-normal leading-snug text-slate-600 dark:text-slate-400" data-modo-descripcion hidden></span>
+      </span>
+      <svg class="ml-auto invisible size-6 shrink-0 rounded-full bg-fuchsia-600 p-1 text-white dark:bg-fuchsia-500" data-modo-check viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m5 12 4 4L19 6"></path>
+      </svg>
+    </button>
+  </template>
+  <template id="plantilla-estadistica">
+    <div class="tarjeta !rounded-2xl !p-4 flex flex-col">
+      <dt class="order-2 text-xs font-normal tracking-wider text-slate-800 dark:text-slate-400" data-titulo></dt>
+      <dd class="order-1 mb-1 text-2xl font-bold tracking-tight sm:text-3xl" data-valor></dd>
+    </div>
+  </template>
+  <template id="plantilla-elemento-historial">
+    <button class="opcion mb-3 flex-col !items-start !gap-1" data-ver>
+      <span class="text-xs font-medium text-slate-500 dark:text-slate-400" data-fecha></span>
+      <span class="font-semibold leading-snug" data-resumen></span>
+    </button>
+  </template>
+  <template id="plantilla-historial-vacio">
+    <p class="text-slate-500">Aún no has hecho ningún simulacro completo.</p>
+  </template>
+  <!-- Plantillas de la pregunta, sus opciones y la barra de progreso. -->
+  <template id="plantilla-pregunta">
+    <div class="mb-3 flex justify-between text-sm font-semibold tracking-wide text-slate-600 dark:text-slate-300 mt-10">
+      <span data-numero></span><span data-restantes></span>
+    </div>
+    <div class="mb-6 flex gap-1" aria-hidden="true" data-barra></div>
+    <section class="tarjeta mb-5 !px-6 !py-7">
+      <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-amber-700 bg-amber-100 inline-block px-2 py-1 rounded-full dark:text-fuchsia-300" data-rubro></p>
+      <h1 class="text-2xl font-bold leading-snug tracking-tight sm:text-2xl" data-texto-pregunta></h1> 
+    </section>
+    <div data-opciones class="px-8"></div>
+    <div class="hidden" data-retroalimentacion aria-live="polite" aria-atomic="true">
+      <section class="tarjeta p-4" data-retro-card>
+        <h2 class="flex items-center text-xl gap-2 font-bold" data-retro-titulo></h2>
+        <p class="mt-2 text-sm font-semibold">La respuesta correcta es:</p>
+        <p class="mt-2 font-semibold bg-white px-4 py-3 border border-slate-200 rounded-xl text-slate-800 text-lg" data-retro-correcta></p>
+      </section>
+    </div>
+    <div class="mt-6 grid grid-cols-1 gap-3">
+      <button id="siguiente" class="boton min-h-14 !px-2 !py-3 text-center text-lg leading-tight " disabled>Siguiente pregunta</button>
+      <button id="cancelar" class="enlace-cancelar mt-5" aria-label="Cancelar simulacro" title="Cancelar simulacro">
+        Cancelar Examen
+      </button>
+    </div>
+  </template>
+  <template id="plantilla-segmento">
+    <i class="h-2 flex-1 rounded-full"></i>
+  </template>
+  <template id="plantilla-opcion">
+    <button class="opcion mb-3" data-i aria-pressed="false">
+      <span class="insignia-opcion" data-letra aria-hidden="true"></span>
+      <span data-texto></span>
+      <svg class="ml-auto invisible size-6 shrink-0 rounded-full bg-fuchsia-600 p-1 text-white dark:bg-fuchsia-500" data-check viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m5 12 4 4L19 6"></path>
+      </svg>
+    </button>
+  </template>
+  <!-- Plantillas del resultado y el repaso. -->
+  <template id="plantilla-resultado">
+    <section class="tarjeta tarjeta-nota mb-6 text-center !px-6 !py-8">
+      <p class="text-6xl font-black tracking-tight text-fuchsia-700 dark:text-fuchsia-300" data-nota></p>
+      <h1 class="my-3 text-xl font-bold tracking-tight" data-veredicto></h1>
+      <button id="volver" class="boton">Hacer otro simulacro</button>
+    </section>
+    <div data-seccion-fallos>
+      <h2 class="mb-2 font-bold">Repasa tus fallos</h2>
+      <div data-fallos></div>
+    </div>
+    <details>
+      <summary class="boton-2 mb-3 cursor-pointer !text-left" data-resumen-aciertos></summary>
+      <div data-aciertos></div>
+    </details>
+  </template>
+  <template id="plantilla-revision">
+    <article class="tarjeta mb-3">
+      <p class="mb-2 font-semibold" data-texto-pregunta></p>
+      <p class="hidden inline-flex items-center gap-2 text-red-600 dark:text-red-400" data-respuesta-elegida></p>
+      <p class="inline-flex items-center gap-2 text-green-700 dark:text-green-400" data-respuesta-correcta></p>
+    </article>
+  </template>
+  <!-- Mensajes para instalar la app en Android o iPhone. -->
+  <template id="plantilla-instalar" class="-mt-10">
+    <button class="panel-instalacion">📲 Instalar app</button>
+  </template>
+  <template id="plantilla-instrucciones-ios" class="-mt-10">
+    <p class="panel-instalacion">Para <strong>instalarla en iPhone:</strong> abre esta página en Safari, toca Compartir y luego "Añadir a pantalla de inicio".</p>
+  </template>
+</div>
+<dialog id="confirmacion-accion" aria-labelledby="titulo-confirmacion" aria-describedby="texto-confirmacion" class="dialogo-glass m-auto w-[min(92vw,26rem)]">
+  <h2 id="titulo-confirmacion" class="text-xl font-bold tracking-tight" data-titulo-confirmacion></h2>
+  <p id="texto-confirmacion" class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300" data-texto-confirmacion></p>
+  <div class="mt-6 grid grid-cols-2 gap-3">
+    <button class="boton-peligro" data-confirmar></button>
+    <button class="boton-confirmacion-cancelar" data-cancelar autofocus>No, continuar</button>
+  </div>
+</dialog>
+<!-- Lógica e interacciones de la aplicación. -->
+<script src="./js/app.js"></script>
+</body>
+</html>

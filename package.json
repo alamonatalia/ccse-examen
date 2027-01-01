@@ -1,0 +1,19 @@
+{
+  "name": "simulacro-ccse",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently --kill-others --names estilos,servidor \"npm:dev:css\" \"npm:dev:server\"",
+    "dev:css": "tailwindcss -i ./css/input.css -o ./css/estilos.css --watch",
+    "dev:server": "browser-sync start --server --no-open --no-inject-changes --files \"index.html,js/**/*.js,css/estilos.css,preguntas.json,service-worker.js\"",
+    "build": "tailwindcss -i ./css/input.css -o ./css/estilos.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "browser-sync": "^3.0.4",
+    "concurrently": "^10.1.0",
+    "tailwindcss": "^4.3.5"
+  },
+  "dependencies": {
+    "flag-icons": "^7.10.0"
+  }
+}
