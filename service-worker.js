@@ -1,7 +1,8 @@
 // Sube este número cada vez que cambies algún archivo
-const VERSION = 'ccse-v76';
+const VERSION = 'ccse-v77';
 const ARCHIVOS = ['./', './index.html', './js/app.js', './js/tema.js', './css/estilos.css', './preguntas.json', './manifest.json',
-  './iconos/icono-180.png', './iconos/icono-192.png', './iconos/icono-512.png', './flags/4x3/ar.svg', './flags/4x3/es.svg', './flags/4x3/pe.svg'];
+  './iconos/icono-180.png', './iconos/icono-192.png', './iconos/icono-512.png', './flags/4x3/ar.svg', './flags/4x3/es.svg', './flags/4x3/pe.svg',
+  './Gu%C3%ADa%20de%20estudio%20CCSE%202027.pdf'];
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION)
